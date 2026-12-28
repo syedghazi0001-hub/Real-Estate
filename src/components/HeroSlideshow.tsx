@@ -16,7 +16,7 @@ export const HeroSlideshow: React.FC<Props> = ({ content, onExplore, onWhatsapp 
     if (slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setActive((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    }, 5500);
     return () => window.clearInterval(timer);
   }, [slides.length]);
 
@@ -24,7 +24,7 @@ export const HeroSlideshow: React.FC<Props> = ({ content, onExplore, onWhatsapp 
   if (!current) return null;
 
   return (
-    <section className="hero" aria-label="Featured showcase">
+    <section id="hero" className="hero hero--centered" aria-label="Featured showcase">
       {slides.map((slide, idx) => (
         <div
           key={slide.id}
@@ -45,28 +45,28 @@ export const HeroSlideshow: React.FC<Props> = ({ content, onExplore, onWhatsapp 
         </div>
       ))}
 
-      <div className="hero__scrim" />
+      <div className="hero__scrim hero__scrim--centered" />
 
-      <div className="hero__content">
+      <div className="hero__content hero__content--centered">
         <div className="wrap">
-          <div className="hero__inner">
-            <span className="eyebrow eyebrow--light">{current.eyebrow}</span>
-            <h1 className="display-h1">{current.headline}</h1>
-            <p className="hero__sub">{current.subline}</p>
+          <div className="hero__center-stack">
+            <h1 className="hero__bold-title">
+              Serious homes<br />without the noise.
+            </h1>
 
-            <div className="hero__buttons">
-              <button className="btn btn--light" onClick={onExplore}>
-                {current.ctaLabel}
+            <div className="hero__buttons hero__buttons--centered">
+              <button className="btn btn--light btn--reactive" onClick={onExplore}>
+                Explore Properties
                 <ArrowRight size={16} />
               </button>
-              <button className="btn btn--outline-light" onClick={onWhatsapp}>
+              <button className="btn btn--outline-light btn--reactive" onClick={onWhatsapp}>
                 <MessageCircle size={16} />
                 {content.heroSecondaryCta}
               </button>
             </div>
           </div>
 
-          <div className="hero__controls">
+          <div className="hero__controls hero__controls--centered">
             <div className="hero__dots" role="tablist" aria-label="Hero slides">
               {slides.map((s, idx) => (
                 <button
@@ -78,9 +78,6 @@ export const HeroSlideshow: React.FC<Props> = ({ content, onExplore, onWhatsapp 
                   onClick={() => setActive(idx)}
                 />
               ))}
-            </div>
-            <div className="hero__meta">
-              {String(active + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')} · {content.officeCity}
             </div>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { DEFAULT_BRANCHES, DEFAULT_PROPERTIES, DEFAULT_SITE_CONTENT } from './da
 import { checkSession, fetchBootstrap } from './lib/api';
 import { computeStorageSummary } from './lib/storageRouter';
 import { Navbar } from './components/Navbar';
+import { IntroMarquee } from './components/IntroMarquee';
 import { HeroSlideshow } from './components/HeroSlideshow';
 import { StatsStrip } from './components/StatsStrip';
 import { StickyShowcase } from './components/StickyShowcase';
@@ -56,7 +57,6 @@ export default function App() {
     setModalState({ open: true, property: property || null, roomContext });
   };
 
-  // Developer CMS Route (/dev-panel)
   if (path === '/dev-panel') {
     if (sessionRole !== 'dev') {
       return (
@@ -83,7 +83,6 @@ export default function App() {
     );
   }
 
-  // Owner Portal Route (/control)
   if (path === '/control') {
     if (!sessionRole) {
       return (
@@ -108,7 +107,6 @@ export default function App() {
     );
   }
 
-  // Property Detail Route (/property/:slug)
   if (path.startsWith('/property/')) {
     const slug = path.replace('/property/', '').trim();
     const property = data.properties.find((p) => p.slug === slug || p.id === slug);
@@ -150,7 +148,6 @@ export default function App() {
     );
   }
 
-  // Public Homepage (/)
   return (
     <>
       <Navbar
@@ -160,6 +157,13 @@ export default function App() {
       />
 
       <main>
+        <IntroMarquee
+          properties={data.properties}
+          brandName={data.siteContent.brandName}
+          onSelectProperty={(p) => navigate(`/property/${p.slug || p.id}`)}
+          onScrollToHero={() => document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' })}
+        />
+
         <HeroSlideshow
           content={data.siteContent}
           onExplore={() => document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' })}
@@ -195,7 +199,7 @@ export default function App() {
                 {data.siteContent.ctaBandDescription}
               </p>
             </div>
-            <button className="btn btn--accent" onClick={() => openInquiry()}>
+            <button className="btn btn--accent btn--reactive" onClick={() => openInquiry()}>
               <MessageCircle size={17} />
               {data.siteContent.ctaBandButton}
             </button>
