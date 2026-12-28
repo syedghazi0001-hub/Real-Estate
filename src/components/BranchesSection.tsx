@@ -12,23 +12,19 @@ export const BranchesSection: React.FC<Props> = ({ content, branches }) => {
   return (
     <section id="branches" className="section">
       <div className="wrap">
-        <div className="section__head">
-          <div className="section__head-copy">
-            <span className="eyebrow">{content.branchesEyebrow}</span>
-            <h2 className="display-h2">{content.branchesTitle}</h2>
-            <p className="section__desc">{content.branchesDescription}</p>
-          </div>
+        <div className="section__head" style={{ marginBottom: 36 }}>
+          <h2 className="display-h2">{content.branchesTitle || 'Our Branches'}</h2>
         </div>
 
         <div className="branch-grid">
           {branches.map((branch) => (
             <div key={branch.id} className="branch-card">
               <span className="eyebrow">{branch.area}</span>
-              <h3 className="display-h3" style={{ marginBottom: 14 }}>{branch.name}</h3>
+              <h3 className="display-h3" style={{ marginBottom: 16 }}>{branch.name}</h3>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.88rem', color: 'var(--ink-soft)', marginBottom: 22 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.9rem', color: 'var(--ink-soft)', marginBottom: 24 }}>
                 <span style={{ display: 'flex', gap: 8 }}><MapPin size={16} style={{ flexShrink: 0, marginTop: 2 }} /> {branch.address}</span>
-                <span style={{ display: 'flex', gap: 8 }}><User size={16} style={{ flexShrink: 0 }} /> Lead: {branch.managerName}</span>
+                <span style={{ display: 'flex', gap: 8 }}><User size={16} style={{ flexShrink: 0 }} /> {branch.managerName}</span>
                 <span style={{ display: 'flex', gap: 8 }}><Phone size={16} style={{ flexShrink: 0 }} /> {branch.phone}</span>
                 <span style={{ display: 'flex', gap: 8 }}><Clock size={16} style={{ flexShrink: 0 }} /> {branch.hours}</span>
               </div>
@@ -36,10 +32,10 @@ export const BranchesSection: React.FC<Props> = ({ content, branches }) => {
               <button
                 className="btn btn--outline btn--sm"
                 style={{ marginTop: 'auto' }}
-                onClick={() => openWhatsappRedirect(branch.whatsapp, `Assalam-o-Alaikum, I would like to connect with the ${branch.name} branch (${content.brandName}).`)}
+                onClick={() => openWhatsappRedirect(branch.whatsapp, `Assalam-o-Alaikum, I would like to connect with ${branch.name} (${content.brandName}).`)}
               >
                 <MessageCircle size={15} />
-                Chat on WhatsApp
+                WhatsApp
               </button>
             </div>
           ))}

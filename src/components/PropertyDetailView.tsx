@@ -70,12 +70,9 @@ const RoomVideoCard: React.FC<{
             <img src={room.posterUrl} alt={room.roomName} />
             <div className="room-player-overlay">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="badge" style={{ background: 'rgba(23,22,20,0.75)', color: '#fff' }}>
-                  Section {String(index + 1).padStart(2, '0')}
+                <span className="badge" style={{ background: 'rgba(13,13,12,0.78)', color: '#fff' }}>
+                  Video {String(index + 1).padStart(2, '0')}
                 </span>
-                {room.durationSec > 0 && (
-                  <span style={{ fontSize: '0.78rem', opacity: 0.9 }}>{room.durationSec}s preview slot</span>
-                )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div
@@ -84,7 +81,7 @@ const RoomVideoCard: React.FC<{
                     height: 44,
                     borderRadius: '50%',
                     background: 'rgba(255,255,255,0.92)',
-                    color: '#171614',
+                    color: '#11110f',
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0
@@ -92,10 +89,7 @@ const RoomVideoCard: React.FC<{
                 >
                   <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
                 </div>
-                <div style={{ fontSize: '0.84rem', lineHeight: 1.35 }}>
-                  <div style={{ fontWeight: 600 }}>Room video ready for R2 / B2 link</div>
-                  <div style={{ opacity: 0.8 }}>Attach the compressed 1080p MP4 URL inside /dev-panel → Properties.</div>
-                </div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>Video coming soon</div>
               </div>
             </div>
           </>
@@ -103,20 +97,16 @@ const RoomVideoCard: React.FC<{
       </div>
 
       <div>
-        <span className="eyebrow">
-          {String(index + 1).padStart(2, '0')} · {room.subtitle || 'Walkthrough Clip'}
-        </span>
-        <h3 className="display-h3" style={{ fontSize: '1.9rem', marginBottom: 12 }}>{room.roomName}</h3>
-        <p style={{ color: 'var(--ink-soft)', margin: '0 0 22px', fontSize: '0.96rem' }}>
-          {room.description}
-        </p>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <button className="btn btn--primary btn--sm" onClick={onAskAboutRoom}>
-            <MessageCircle size={15} />
-            Ask About This Room
-          </button>
-        </div>
+        <h3 className="display-h3" style={{ fontSize: '1.75rem', marginBottom: 10 }}>{room.roomName}</h3>
+        {room.description && (
+          <p style={{ color: 'var(--ink-soft)', margin: '0 0 22px', fontSize: '0.96rem', lineHeight: 1.65 }}>
+            {room.description}
+          </p>
+        )}
+        <button className="btn btn--primary btn--sm" onClick={onAskAboutRoom}>
+          <MessageCircle size={15} />
+          Ask About This Room
+        </button>
       </div>
     </div>
   );
@@ -153,6 +143,8 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
   }, [rooms]);
 
   const ytFullId = extractYoutubeId(property.youtubeTourUrl);
+  const categoryLabel = content.categories?.find((c) => c.slug === property.status)?.label || property.status;
+  const categoryTone = content.categories?.find((c) => c.slug === property.status)?.tone || 'neutral';
 
   return (
     <div>
@@ -164,13 +156,13 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
             onClick={onBack}
           >
             <ArrowLeft size={15} />
-            Back to {content.brandName}
+            Back
           </button>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 0.7fr)', gap: 36, alignItems: 'end' }}>
+          <div className="detail-hero__grid">
             <div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-                <span className={`badge badge--${property.status}`}>{property.status}</span>
+                <span className={`badge badge--tone-${categoryTone}`}>{categoryLabel}</span>
                 <span className="badge" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff' }}>
                   For {property.purpose}
                 </span>
@@ -178,32 +170,34 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
                   {property.sizeLabel}
                 </span>
               </div>
-              <h1 className="display-h1" style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.8rem)' }}>
+
+              <h1 className="display-h1" style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.6rem)' }}>
                 {property.title}
               </h1>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 18, color: 'rgba(255,255,255,0.82)', fontSize: '0.92rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><MapPin size={15} /> {property.locationLabel}</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BedDouble size={15} /> {property.bedrooms} Bedrooms</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Bath size={15} /> {property.bathrooms} Baths</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Car size={15} /> {property.garages} Parking</span>
+
+              <div className="detail-specs-row">
+                <span><MapPin size={16} /> {property.locationLabel}</span>
+                <span><BedDouble size={16} /> {property.bedrooms} Bedrooms</span>
+                <span><Bath size={16} /> {property.bathrooms} Bathrooms</span>
+                <span><Car size={16} /> {property.garages} Parking</span>
               </div>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', padding: 24, borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#d6ba84' }}>
-                Demand Price
+            <div className="detail-price-box">
+              <div style={{ fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>
+                Price
               </div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.4rem', fontWeight: 600, margin: '4px 0 12px' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', fontWeight: 800, margin: '6px 0 12px' }}>
                 {property.pricePkr}
               </div>
               {branch && (
                 <div style={{ fontSize: '0.84rem', color: 'var(--dark-muted)', marginBottom: 16 }}>
-                  Managed by {branch.name} · {branch.managerName}
+                  {branch.name} · {branch.managerName}
                 </div>
               )}
               <button className="btn btn--accent" style={{ width: '100%' }} onClick={() => onInquire(property)}>
                 <MessageCircle size={16} />
-                Book Visit via WhatsApp
+                WhatsApp Inquiry
               </button>
             </div>
           </div>
@@ -219,7 +213,7 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
                 className={`room-pill ${idx === activeIdx ? 'room-pill--active' : ''}`}
                 onClick={() => document.getElementById(`room-${r.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
               >
-                {String(idx + 1).padStart(2, '0')} · {r.roomName.replace(/^Room \d+\s*·\s*/i, '')}
+                {r.roomName.replace(/^Room \d+\s*·\s*/i, '')}
               </button>
             ))}
           </div>
@@ -227,30 +221,35 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
       )}
 
       <div className="wrap">
-        <div style={{ padding: '48px 0 24px', borderBottom: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.6fr)', gap: 36 }}>
+        <div className="detail-overview-grid">
           <div>
-            <span className="eyebrow">Overview</span>
-            <h2 className="display-h2" style={{ fontSize: '2.2rem', marginBottom: 12 }}>Property brief & room-by-room tour</h2>
-            <p style={{ color: 'var(--ink-soft)', margin: 0, maxWidth: 680 }}>{property.summary}</p>
+            <h2 className="display-h3" style={{ marginBottom: 12 }}>Details</h2>
+            <p style={{ color: 'var(--ink-soft)', margin: 0, maxWidth: 660, lineHeight: 1.7 }}>
+              {property.summary}
+            </p>
           </div>
-          <div>
-            <span className="eyebrow">Highlights</span>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
-              {property.highlights.map((h) => (
-                <li key={h} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem', color: 'var(--ink-soft)' }}>
-                  <Check size={15} color="var(--accent-dark)" /> {h}
-                </li>
-              ))}
-            </ul>
-          </div>
+
+          {property.highlights.length > 0 && (
+            <div>
+              <h2 className="display-h3" style={{ marginBottom: 12 }}>Highlights</h2>
+              <ul className="detail-highlights">
+                {property.highlights.map((h) => (
+                  <li key={h}>
+                    <Check size={16} color="var(--accent-dark)" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         {rooms.length === 0 ? (
           <div style={{ padding: '56px 0' }}>
-            <div className="panel-card" style={{ textAlign: 'center', padding: 48 }}>
-              <img src={property.coverImage} alt={property.title} style={{ maxHeight: 420, margin: '0 auto 20px', borderRadius: 4, objectFit: 'cover' }} />
+            <div className="panel-card" style={{ textAlign: 'center', padding: 40 }}>
+              <img src={property.coverImage} alt={property.title} style={{ maxHeight: 420, margin: '0 auto 20px', borderRadius: 12, objectFit: 'cover' }} />
               <p style={{ color: 'var(--ink-soft)', margin: 0 }}>
-                Room-by-room video clips have not been added for this listing yet. Request live WhatsApp videos directly from our advisor.
+                Room videos will be added soon. Message us on WhatsApp for a live walkthrough.
               </p>
             </div>
           </div>
@@ -270,12 +269,11 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
 
         {ytFullId && (
           <div style={{ padding: '56px 0' }}>
-            <span className="eyebrow">Full 4K Walkthrough</span>
-            <h3 className="display-h3" style={{ marginBottom: 18 }}>Uninterrupted Full-Property Video (YouTube Unlisted)</h3>
+            <h3 className="display-h3" style={{ marginBottom: 18 }}>Full Property Video</h3>
             <div className="room-player-box">
               <iframe
                 src={`https://www.youtube.com/embed/${ytFullId}?rel=0&modestbranding=1`}
-                title="Full 4K Tour"
+                title="Full Property Video"
                 style={{ width: '100%', height: '100%', border: 0 }}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

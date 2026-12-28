@@ -62,24 +62,19 @@ export const PropertyGrid: React.FC<Props> = ({
   return (
     <section id="properties" className="section section--surface">
       <div className="wrap">
-        <div className="section__head">
-          <div className="section__head-copy">
-            <span className="eyebrow">{content.catalogEyebrow}</span>
-            <h2 className="display-h2">{content.catalogTitle}</h2>
-            <p className="section__desc">{content.catalogDescription}</p>
-          </div>
+        <div className="section__head" style={{ marginBottom: 28 }}>
+          <h2 className="display-h2">{content.catalogTitle || 'All Properties'}</h2>
           <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-            Showing {filtered.length} of {properties.length} properties
+            {filtered.length} of {properties.length} listings
           </div>
         </div>
 
-        {/* Fun, effortless search bar + branch selector */}
         <div className="search-shell">
           <div className="search-box">
             <Search size={18} className="search-box__icon" />
             <input
               className="search-box__input"
-              placeholder="Try searching: Canal Road, 1 Kanal, Villa, DHA..."
+              placeholder="Search society, size, or house..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -104,7 +99,6 @@ export const PropertyGrid: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Interactive filter pills for purpose + dynamic categories */}
         <div className="pill-row" role="group" aria-label="Quick property filters">
           <button
             type="button"
@@ -147,10 +141,10 @@ export const PropertyGrid: React.FC<Props> = ({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="panel-card" style={{ textAlign: 'center', padding: 52 }}>
-            <p style={{ margin: '0 0 16px', color: 'var(--ink-soft)' }}>No matching properties found for these filters.</p>
+          <div className="panel-card" style={{ textAlign: 'center', padding: 48 }}>
+            <p style={{ margin: '0 0 16px', color: 'var(--ink-soft)' }}>No matching properties found.</p>
             <button type="button" className="btn btn--primary btn--sm" onClick={clearFilters}>
-              <RotateCcw size={14} /> Clear All Filters
+              <RotateCcw size={14} /> Reset Filters
             </button>
           </div>
         ) : (
@@ -177,7 +171,7 @@ export const PropertyGrid: React.FC<Props> = ({
                 </div>
 
                 <div className="prop-card__body">
-                  <div style={{ fontSize: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.74rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 700 }}>
                     {prop.sizeLabel} · {prop.propertyType}
                   </div>
                   <h3 className="display-h3" style={{ fontSize: '1.28rem', marginTop: 6 }}>{prop.title}</h3>
@@ -191,7 +185,7 @@ export const PropertyGrid: React.FC<Props> = ({
 
                   <div className="prop-card__footer">
                     <button className="btn btn--primary btn--sm" style={{ flex: 1 }} onClick={() => onViewProperty(prop)}>
-                      View Tour
+                      View Details
                     </button>
                     <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)} aria-label="Inquire on WhatsApp">
                       <MessageCircle size={15} />
