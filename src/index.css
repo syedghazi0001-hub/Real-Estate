@@ -1267,3 +1267,172 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 640px) {
   .pd-specs-grid { grid-template-columns: 1fr; }
 }
+
+/* v7 Final Video-Verified Fixes */
+.nav__inner {
+  height: 70px;
+}
+
+/* Remove CSS transform lag on scroll-driven horizontal showcase */
+.h-showcase__track {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+  transition: none !important;
+}
+
+.h-showcase__viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.h-showcase__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0 18px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.h-showcase__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.h-showcase__heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--ink);
+}
+
+.h-showcase__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+}
+
+.h-showcase__slide-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+/* Guaranteed to fit completely inside 1280x615 / 1366x630 Chrome viewports with zero clipping */
+.h-card {
+  width: 100%;
+  height: clamp(330px, calc(100vh - 178px), 470px);
+  min-height: 0;
+  max-height: 470px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 20px 44px -26px rgba(17, 17, 15, 0.24);
+}
+
+.h-card__media {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #121210;
+}
+
+.h-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.h-card__media-overlay {
+  padding: 18px 20px;
+}
+
+.h-card__price {
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+}
+
+.h-card__body {
+  padding: clamp(16px, 2.2vw, 28px) clamp(20px, 2.6vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.h-card__title {
+  font-size: clamp(1.25rem, 1.85vw, 1.72rem);
+  line-height: 1.16;
+  margin: 0;
+}
+
+.h-card__list {
+  padding: 10px 0;
+  gap: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.h-card__highlights {
+  gap: 5px;
+  font-size: 0.84rem;
+}
+
+.h-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Smooth transition for fixed intro overlay */
+.intro-overlay {
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 1024px) {
+  .h-showcase__sticky {
+    padding: 78px 0 14px;
+  }
+  .h-card {
+    height: auto;
+    max-height: calc(100vh - 155px);
+    grid-template-columns: 1fr;
+  }
+  .h-card__media {
+    height: 195px;
+  }
+  .h-card__body {
+    padding: 16px 18px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .h-card__media {
+    height: 170px;
+  }
+  .h-card__list {
+    grid-template-columns: 1fr 1fr;
+    font-size: 0.78rem;
+    padding: 8px 0;
+  }
+  .h-card__highlights {
+    font-size: 0.78rem;
+  }
+}
