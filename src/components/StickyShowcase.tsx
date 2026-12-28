@@ -22,9 +22,7 @@ interface Props {
 
 /**
  * Sticky Horizontal Sliding Featured Showcase:
- * The section stays stuck in place while scrolling vertically, and cards
- * slide smoothly sideways (to the left) so the previous card glides left.
- * Card copy is clean and to-the-point: Title, Specs bullets, Highlights bullets, Buttons.
+ * Properly sized to fit completely inside desktop & laptop screens with zero clipping.
  */
 export const StickyShowcase: React.FC<Props> = ({
   content,
@@ -88,8 +86,7 @@ export const StickyShowcase: React.FC<Props> = ({
     return 'neutral';
   };
 
-  // Vertical scroll distance gives smooth sideways sliding through every featured card
-  const scrollHeightVh = items.length > 1 ? 100 + (items.length - 1) * 85 : 100;
+  const scrollHeightVh = items.length > 1 ? 100 + (items.length - 1) * 80 : 100;
 
   return (
     <section
@@ -101,7 +98,7 @@ export const StickyShowcase: React.FC<Props> = ({
     >
       <div className="h-showcase__sticky">
         <div className="wrap h-showcase__top">
-          <h2 className="display-h2">{content.showcaseTitle || 'Featured Properties'}</h2>
+          <h2 className="h-showcase__heading">{content.showcaseTitle || 'Featured Properties'}</h2>
 
           {items.length > 1 && (
             <div className="h-showcase__controls">
@@ -112,7 +109,7 @@ export const StickyShowcase: React.FC<Props> = ({
                 onClick={() => jumpToCard(activeIdx - 1)}
                 aria-label="Previous property"
               >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
               </button>
 
               <div className="h-dots">
@@ -134,7 +131,7 @@ export const StickyShowcase: React.FC<Props> = ({
                 onClick={() => jumpToCard(activeIdx + 1)}
                 aria-label="Next property"
               >
-                <ArrowRight size={18} />
+                <ArrowRight size={17} />
               </button>
             </div>
           )}
@@ -147,7 +144,7 @@ export const StickyShowcase: React.FC<Props> = ({
           >
             {items.map((prop) => (
               <div key={prop.id} className="h-showcase__slide">
-                <div className="wrap">
+                <div className="wrap h-showcase__slide-wrap">
                   <article className="h-card">
                     <div
                       className="h-card__media"
@@ -177,17 +174,17 @@ export const StickyShowcase: React.FC<Props> = ({
                       <h3 className="h-card__title">{prop.title}</h3>
 
                       <ul className="h-card__list">
-                        <li><MapPin size={18} /> {prop.locationLabel}</li>
-                        <li><BedDouble size={18} /> {prop.bedrooms} Bedrooms</li>
-                        <li><Bath size={18} /> {prop.bathrooms} Bathrooms</li>
-                        <li><Car size={18} /> {prop.garages} Car Parking</li>
+                        <li><MapPin size={16} /> <span>{prop.locationLabel}</span></li>
+                        <li><BedDouble size={16} /> <span>{prop.bedrooms} Bedrooms</span></li>
+                        <li><Bath size={16} /> <span>{prop.bathrooms} Bathrooms</span></li>
+                        <li><Car size={16} /> <span>{prop.garages} Car Parking</span></li>
                       </ul>
 
                       {prop.highlights.length > 0 && (
                         <ul className="h-card__highlights">
                           {prop.highlights.slice(0, 4).map((h) => (
                             <li key={h}>
-                              <Check size={16} />
+                              <Check size={15} />
                               <span>{h}</span>
                             </li>
                           ))}
@@ -195,12 +192,12 @@ export const StickyShowcase: React.FC<Props> = ({
                       )}
 
                       <div className="h-card__actions">
-                        <button className="btn btn--primary" onClick={() => onViewProperty(prop)}>
-                          <Play size={15} />
+                        <button className="btn btn--primary btn--sm" onClick={() => onViewProperty(prop)}>
+                          <Play size={14} />
                           View Details & Videos
                         </button>
-                        <button className="btn btn--outline" onClick={() => onInquireProperty(prop)}>
-                          <MessageCircle size={15} />
+                        <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)}>
+                          <MessageCircle size={14} />
                           WhatsApp Inquiry
                         </button>
                       </div>
