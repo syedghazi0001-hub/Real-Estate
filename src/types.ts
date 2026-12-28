@@ -89,6 +89,7 @@ export interface Branch {
 export interface RoomVideo {
   id: string;
   propertyId: string;
+  floorLabel?: string;
   roomName: string;
   subtitle: string;
   description: string;
@@ -114,6 +115,14 @@ export interface Property {
   bedrooms: number;
   bathrooms: number;
   garages: number;
+  stories?: string;
+  coveredAreaSqFt?: string;
+  dimensions?: string;
+  facing?: string;
+  roadWidth?: string;
+  isCorner?: boolean;
+  furnishing?: string;
+  possession?: string;
   locationLabel: string;
   summary: string;
   coverImage: string;

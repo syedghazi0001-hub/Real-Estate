@@ -38,6 +38,7 @@ import {
 } from '../../lib/api';
 import { openWhatsappRedirect } from '../../lib/whatsapp';
 import { MediaUploadField } from './MediaUploadField';
+import { FLOOR_OPTIONS, STORY_OPTIONS } from '../../data/defaultData';
 
 type OwnerTab = 'leads' | 'properties' | 'categories' | 'hero' | 'branches' | 'security';
 
@@ -137,6 +138,14 @@ export const OwnerPanel: React.FC<Props> = ({
       bedrooms: 5,
       bathrooms: 6,
       garages: 2,
+      stories: 'Double Storey',
+      coveredAreaSqFt: '',
+      dimensions: '',
+      facing: '',
+      roadWidth: '',
+      isCorner: false,
+      furnishing: 'Unfurnished',
+      possession: 'Ready',
       locationLabel: '',
       summary: '',
       coverImage: '/images/hero-1.jpg',
@@ -148,6 +157,7 @@ export const OwnerPanel: React.FC<Props> = ({
         {
           id: `rm-${Date.now().toString(36)}-1`,
           propertyId: '',
+          floorLabel: 'Ground Floor',
           roomName: 'Room 01 · Main Lounge',
           subtitle: 'Ground Floor',
           description: '',
@@ -168,6 +178,7 @@ export const OwnerPanel: React.FC<Props> = ({
     const room: RoomVideo = {
       id: `rm-${Date.now().toString(36)}-${idx}`,
       propertyId: editingProp.id,
+      floorLabel: 'Ground Floor',
       roomName: `Room ${String(idx).padStart(2, '0')} · New Room`,
       subtitle: 'Walkthrough Clip',
       description: '',
@@ -461,6 +472,53 @@ export const OwnerPanel: React.FC<Props> = ({
                   </label>
                 </div>
 
+                <div className="form-grid-2">
+                  <div>
+                    <label className="field-label">Stories / Floors</label>
+                    <select className="select" value={editingProp.stories || ''} onChange={(e) => setEditingProp({ ...editingProp, stories: e.target.value })}>
+                      <option value="">Select storeys...</option>
+                      {STORY_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="field-label">Dimensions (e.g. 50 × 90 ft)</label>
+                    <input className="input" placeholder="50 × 90 ft" value={editingProp.dimensions || ''} onChange={(e) => setEditingProp({ ...editingProp, dimensions: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="field-label">Covered Area (e.g. 4,800 sq ft)</label>
+                    <input className="input" placeholder="4,800 sq ft" value={editingProp.coveredAreaSqFt || ''} onChange={(e) => setEditingProp({ ...editingProp, coveredAreaSqFt: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="field-label">Facing (e.g. East Open / Park Facing)</label>
+                    <input className="input" placeholder="East Open" value={editingProp.facing || ''} onChange={(e) => setEditingProp({ ...editingProp, facing: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="field-label">Road Width (e.g. 60 ft Road)</label>
+                    <input className="input" placeholder="40 ft Road" value={editingProp.roadWidth || ''} onChange={(e) => setEditingProp({ ...editingProp, roadWidth: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="field-label">Furnishing</label>
+                    <select className="select" value={editingProp.furnishing || ''} onChange={(e) => setEditingProp({ ...editingProp, furnishing: e.target.value })}>
+                      <option value="">None / Plot</option>
+                      <option value="Unfurnished">Unfurnished</option>
+                      <option value="Semi-Furnished">Semi-Furnished</option>
+                      <option value="Fully Furnished">Fully Furnished</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="field-label">Possession Status</label>
+                    <select className="select" value={editingProp.possession || ''} onChange={(e) => setEditingProp({ ...editingProp, possession: e.target.value })}>
+                      <option value="Ready">Ready / Possession Available</option>
+                      <option value="Under Construction">Under Construction</option>
+                      <option value="Balloted">Balloted</option>
+                    </select>
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 22, fontSize: '0.86rem', cursor: 'pointer' }}>
+                    <input type="checkbox" checked={Boolean(editingProp.isCorner)} onChange={(e) => setEditingProp({ ...editingProp, isCorner: e.target.checked })} />
+                    Corner Plot / House (Two-Side Open)
+                  </label>
+                </div>
+
                 <div>
                   <label className="field-label">Summary</label>
                   <textarea className="textarea" value={editingProp.summary} onChange={(e) => setEditingProp({ ...editingProp, summary: e.target.value })} />
@@ -488,7 +546,12 @@ export const OwnerPanel: React.FC<Props> = ({
                           </button>
                         </div>
 
-                        <div className="form-grid-2">
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+                          <select className="select" value={rm.floorLabel || 'Ground Floor'} onChange={(e) => {
+                            const rooms = [...editingProp.rooms]; rooms[idx] = { ...rm, floorLabel: e.target.value }; setEditingProp({ ...editingProp, rooms });
+                          }}>
+                            {FLOOR_OPTIONS.map((fl) => <option key={fl} value={fl}>{fl}</option>)}
+                          </select>
                           <input className="input" placeholder="Room name" value={rm.roomName} onChange={(e) => {
                             const rooms = [...editingProp.rooms]; rooms[idx] = { ...rm, roomName: e.target.value }; setEditingProp({ ...editingProp, rooms });
                           }} />

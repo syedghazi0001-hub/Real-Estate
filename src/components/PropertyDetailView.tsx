@@ -1,14 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bath,
   BedDouble,
   Car,
   Check,
-  Maximize2,
+  Compass,
+  Layers,
   MapPin,
+  Maximize2,
   MessageCircle,
   Play,
+  Route,
   Volume2,
   VolumeX
 } from 'lucide-react';
@@ -22,6 +25,10 @@ interface Props {
   onBack: () => void;
   onInquire: (property: Property, roomContext?: string) => void;
 }
+
+const isPlotListing = (p: Property) =>
+  p.propertyType.toLowerCase().includes('plot') ||
+  (p.bedrooms === 0 && p.bathrooms === 0 && p.garages === 0);
 
 const RoomVideoRow: React.FC<{
   room: RoomVideo;
@@ -83,10 +90,15 @@ const RoomVideoRow: React.FC<{
           <>
             <img src={room.posterUrl} alt={cleanTitle} />
             <div className="room-player-overlay">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                 <span className="badge" style={{ background: 'rgba(13,13,12,0.78)', color: '#fff' }}>
                   Clip {String(index + 1).padStart(2, '0')}
                 </span>
+                {room.floorLabel && (
+                  <span className="badge" style={{ background: 'rgba(200,145,46,0.9)', color: '#111' }}>
+                    {room.floorLabel}
+                  </span>
+                )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="pd-play-circle">
@@ -100,7 +112,9 @@ const RoomVideoRow: React.FC<{
       </div>
 
       <div className="pd-room-body">
-        <div className="pd-room-num">Clip {String(index + 1).padStart(2, '0')}</div>
+        <div className="pd-room-num">
+          {room.floorLabel ? `${room.floorLabel} · ` : ''}Clip {String(index + 1).padStart(2, '0')}
+        </div>
         <h3 className="pd-room-title">{cleanTitle}</h3>
         {room.description && <p className="pd-room-desc">{room.description}</p>}
         <button className="btn btn--primary btn--sm" style={{ width: 'fit-content' }} onClick={onAskAboutRoom}>
@@ -113,11 +127,28 @@ const RoomVideoRow: React.FC<{
 };
 
 export const PropertyDetailView: React.FC<Props> = ({ content, property, branch, onBack, onInquire }) => {
-  const rooms = property.rooms || [];
+  const allRooms = property.rooms || [];
+  const [selectedFloor, setSelectedFloor] = useState<string>('all');
   const [activeIdx, setActiveIdx] = useState(0);
   const [muted, setMuted] = useState(true);
 
+  const floorList = useMemo(() => {
+    const seen: string[] = [];
+    allRooms.forEach((r) => {
+      const label = (r.floorLabel || '').trim();
+      if (label && !seen.includes(label)) seen.push(label);
+    });
+    return seen;
+  }, [allRooms]);
+
+  const rooms = useMemo(() => {
+    if (selectedFloor === 'all') return allRooms;
+    return allRooms.filter((r) => (r.floorLabel || '').trim() === selectedFloor);
+  }, [allRooms, selectedFloor]);
+
   useEffect(() => {
+    setSelectedFloor('all');
+    setActiveIdx(0);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [property.id]);
 
@@ -143,10 +174,21 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
   const ytFullId = extractYoutubeId(property.youtubeTourUrl);
   const categoryLabel = content.categories?.find((c) => c.slug === property.status)?.label || property.status;
   const categoryTone = content.categories?.find((c) => c.slug === property.status)?.tone || 'neutral';
+  const plot = isPlotListing(property);
+
+  const factItems = [
+    property.stories ? { label: 'Storeys / Type', value: property.stories } : null,
+    property.dimensions ? { label: 'Dimensions', value: property.dimensions } : null,
+    property.coveredAreaSqFt ? { label: 'Covered Area', value: property.coveredAreaSqFt } : null,
+    property.facing ? { label: 'Facing', value: property.facing } : null,
+    property.roadWidth ? { label: 'Road Width', value: property.roadWidth } : null,
+    property.isCorner ? { label: 'Plot Position', value: 'Corner (Two-Side Open)' } : null,
+    property.furnishing ? { label: 'Furnishing', value: property.furnishing } : null,
+    property.possession ? { label: 'Possession', value: property.possession } : null
+  ].filter(Boolean) as { label: string; value: string }[];
 
   return (
     <div className="pd-page">
-      {/* Compact organized header banner */}
       <section className="pd-hero">
         <div className="wrap">
           <button className="btn btn--outline-light btn--sm" style={{ marginBottom: 22 }} onClick={onBack}>
@@ -161,6 +203,9 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
                 <span className="badge" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff' }}>
                   For {property.purpose}
                 </span>
+                {property.isCorner && (
+                  <span className="badge badge--tone-amber">Corner</span>
+                )}
               </div>
 
               <h1 className="pd-hero__title">{property.title}</h1>
@@ -184,7 +229,7 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
         </div>
       </section>
 
-      {/* Clean 4-card key specs strip */}
+      {/* Smart 4-card key specs strip (Plot vs House) */}
       <div className="wrap pd-specs-wrap">
         <div className="pd-specs-grid">
           <div className="pd-spec-card">
@@ -194,27 +239,56 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
               <div className="pd-spec-card__value">{property.sizeLabel}</div>
             </div>
           </div>
-          <div className="pd-spec-card">
-            <BedDouble size={18} />
-            <div>
-              <div className="pd-spec-card__label">Bedrooms</div>
-              <div className="pd-spec-card__value">{property.bedrooms}</div>
-            </div>
-          </div>
-          <div className="pd-spec-card">
-            <Bath size={18} />
-            <div>
-              <div className="pd-spec-card__label">Bathrooms</div>
-              <div className="pd-spec-card__value">{property.bathrooms}</div>
-            </div>
-          </div>
-          <div className="pd-spec-card">
-            <Car size={18} />
-            <div>
-              <div className="pd-spec-card__label">Parking</div>
-              <div className="pd-spec-card__value">{property.garages} Cars</div>
-            </div>
-          </div>
+
+          {plot ? (
+            <>
+              <div className="pd-spec-card">
+                <Layers size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Dimensions</div>
+                  <div className="pd-spec-card__value">{property.dimensions || 'Standard'}</div>
+                </div>
+              </div>
+              <div className="pd-spec-card">
+                <Compass size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Facing</div>
+                  <div className="pd-spec-card__value">{property.facing || 'Open'}</div>
+                </div>
+              </div>
+              <div className="pd-spec-card">
+                <Route size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Road Width</div>
+                  <div className="pd-spec-card__value">{property.roadWidth || 'Main Road'}</div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="pd-spec-card">
+                <BedDouble size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Bedrooms</div>
+                  <div className="pd-spec-card__value">{property.bedrooms}</div>
+                </div>
+              </div>
+              <div className="pd-spec-card">
+                <Bath size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Bathrooms</div>
+                  <div className="pd-spec-card__value">{property.bathrooms}</div>
+                </div>
+              </div>
+              <div className="pd-spec-card">
+                <Car size={18} />
+                <div>
+                  <div className="pd-spec-card__label">Parking</div>
+                  <div className="pd-spec-card__value">{property.garages} Cars</div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -240,14 +314,57 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
         )}
       </div>
 
-      {/* Room-by-Room Video Walkthrough */}
+      {/* Structured Property Facts (Storeys, Dimensions, Facing, Road, Furnishing, Possession) */}
+      {factItems.length > 0 && (
+        <div className="wrap" style={{ marginBottom: 42 }}>
+          <div className="pd-box">
+            <h2 className="pd-box__title">Property Details</h2>
+            <div className="pd-facts-grid">
+              {factItems.map((fact) => (
+                <div key={fact.label} className="pd-fact-item">
+                  <div className="pd-fact-label">{fact.label}</div>
+                  <div className="pd-fact-value">{fact.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Room-by-Room Video Walkthrough with Floor / Storey Filter Tabs */}
       <section className="pd-videos-section">
         <div className="wrap">
           <div className="pd-videos-head">
             <h2 className="display-h2" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.2rem)' }}>
-              Room-by-Room Videos
+              {plot ? 'Site Video Tour' : 'Room-by-Room Videos'}
             </h2>
-            {rooms.length > 0 && (
+
+            {floorList.length > 1 && (
+              <div className="pd-floor-tabs" role="tablist" aria-label="Filter videos by floor">
+                <button
+                  type="button"
+                  className={`floor-tab ${selectedFloor === 'all' ? 'floor-tab--active' : ''}`}
+                  onClick={() => { setSelectedFloor('all'); setActiveIdx(0); }}
+                >
+                  All Floors ({allRooms.length})
+                </button>
+                {floorList.map((floor) => {
+                  const count = allRooms.filter((r) => (r.floorLabel || '').trim() === floor).length;
+                  return (
+                    <button
+                      key={floor}
+                      type="button"
+                      className={`floor-tab ${selectedFloor === floor ? 'floor-tab--active' : ''}`}
+                      onClick={() => { setSelectedFloor(floor); setActiveIdx(0); }}
+                    >
+                      {floor} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {rooms.length > 1 && (
               <div className="pd-room-pills">
                 {rooms.map((r, idx) => (
                   <button
@@ -262,7 +379,7 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
             )}
           </div>
 
-          {rooms.length === 0 ? (
+          {allRooms.length === 0 ? (
             <div className="pd-box" style={{ textAlign: 'center', padding: 40 }}>
               <img
                 src={property.coverImage}
@@ -270,7 +387,9 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
                 style={{ maxHeight: 400, width: '100%', objectFit: 'cover', borderRadius: 12, marginBottom: 18 }}
               />
               <p style={{ margin: 0, color: 'var(--ink-soft)' }}>
-                Room videos will be uploaded soon. Message on WhatsApp for a live tour.
+                {plot
+                  ? 'Site video tour will be uploaded soon. Message on WhatsApp for a live location pin & visit.'
+                  : 'Room videos will be uploaded soon. Message on WhatsApp for a live tour.'}
               </p>
             </div>
           ) : (
@@ -283,7 +402,7 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
                   isActive={idx === activeIdx}
                   muted={muted}
                   onToggleMute={() => setMuted((m) => !m)}
-                  onAskAboutRoom={() => onInquire(property, room.roomName)}
+                  onAskAboutRoom={() => onInquire(property, `${room.floorLabel ? room.floorLabel + ' - ' : ''}${room.roomName}`)}
                 />
               ))}
             </div>

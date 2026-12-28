@@ -19,11 +19,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const status = sanitizeText(p.status || 'available', 40).toLowerCase() || 'available';
   const purpose = sanitizeText(p.purpose, 10) === 'rent' ? 'rent' : 'sale';
 
+  const specs = {
+    stories: sanitizeText(p.stories, 60),
+    coveredAreaSqFt: sanitizeText(p.coveredAreaSqFt, 40),
+    dimensions: sanitizeText(p.dimensions, 40),
+    facing: sanitizeText(p.facing, 60),
+    roadWidth: sanitizeText(p.roadWidth, 40),
+    isCorner: Boolean(p.isCorner),
+    furnishing: sanitizeText(p.furnishing, 40),
+    possession: sanitizeText(p.possession, 60)
+  };
+
   await env.DB
     .prepare(
       `INSERT OR REPLACE INTO properties
-        (id, slug, title, branch_id, purpose, property_type, status, featured, price_pkr, size_label, bedrooms, bathrooms, garages, location_label, summary, cover_image, gallery_json, highlights_json, youtube_tour_url, sort_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (id, slug, title, branch_id, purpose, property_type, status, featured, price_pkr, size_label, bedrooms, bathrooms, garages, location_label, summary, cover_image, gallery_json, highlights_json, specs_json, youtube_tour_url, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       id,
@@ -44,6 +55,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       sanitizeUrl(p.coverImage),
       JSON.stringify(Array.isArray(p.gallery) ? p.gallery.map((u) => sanitizeUrl(u)).filter(Boolean) : []),
       JSON.stringify(Array.isArray(p.highlights) ? p.highlights.map((h) => sanitizeText(h, 120)).filter(Boolean) : []),
+      JSON.stringify(specs),
       sanitizeUrl(p.youtubeTourUrl),
       Number(p.sortOrder || 0),
       Number(p.createdAt || now),
@@ -66,11 +78,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
     batch.push(
       env.DB.prepare(
-        `INSERT INTO room_videos (id, property_id, room_name, subtitle, description, provider, video_url, poster_url, size_mb, duration_sec, sort_order, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO room_videos (id, property_id, floor_label, room_name, subtitle, description, provider, video_url, poster_url, size_mb, duration_sec, sort_order, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         rid,
         id,
+        sanitizeText(r.floorLabel, 50),
         sanitizeText(r.roomName || `Room ${idx + 1}`, 120),
         sanitizeText(r.subtitle, 160),
         sanitizeText(r.description, 600),

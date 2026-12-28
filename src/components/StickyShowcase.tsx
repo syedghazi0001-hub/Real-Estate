@@ -6,9 +6,13 @@ import {
   BedDouble,
   Car,
   Check,
+  Compass,
+  Layers,
   MapPin,
+  Maximize2,
   MessageCircle,
-  Play
+  Play,
+  Route
 } from 'lucide-react';
 import { Branch, Property, SiteContent } from '../types';
 
@@ -19,6 +23,10 @@ interface Props {
   onViewProperty: (property: Property) => void;
   onInquireProperty: (property: Property) => void;
 }
+
+const isPlotListing = (p: Property) =>
+  p.propertyType.toLowerCase().includes('plot') ||
+  (p.bedrooms === 0 && p.bathrooms === 0 && p.garages === 0);
 
 /**
  * Sticky Horizontal Sliding Featured Showcase:
@@ -142,70 +150,96 @@ export const StickyShowcase: React.FC<Props> = ({
             className="h-showcase__track"
             style={{ transform: `translateX(-${scrollOffsetPct}%)` }}
           >
-            {items.map((prop) => (
-              <div key={prop.id} className="h-showcase__slide">
-                <div className="wrap h-showcase__slide-wrap">
-                  <article className="h-card">
-                    <div
-                      className="h-card__media"
-                      onClick={() => onViewProperty(prop)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => { if (e.key === 'Enter') onViewProperty(prop); }}
-                    >
-                      <img src={prop.coverImage} alt={prop.title} />
-                      <div className="h-card__media-overlay">
-                        <div className="h-card__price">{prop.pricePkr}</div>
-                        <span className="btn btn--light btn--sm">
-                          <Play size={13} fill="currentColor" />
-                          {prop.rooms.length} Videos
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="h-card__body">
-                      <div className="h-card__header">
-                        <span className={`badge badge--tone-${categoryTone(prop.status)}`}>
-                          {categoryLabel(prop.status)}
-                        </span>
-                        <span className="h-card__size">{prop.sizeLabel}</span>
+            {items.map((prop) => {
+              const plot = isPlotListing(prop);
+              return (
+                <div key={prop.id} className="h-showcase__slide">
+                  <div className="wrap h-showcase__slide-wrap">
+                    <article className="h-card">
+                      <div
+                        className="h-card__media"
+                        onClick={() => onViewProperty(prop)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter') onViewProperty(prop); }}
+                      >
+                        <img src={prop.coverImage} alt={prop.title} />
+                        <div className="h-card__media-overlay">
+                          <div className="h-card__price">{prop.pricePkr}</div>
+                          {prop.rooms.length > 0 && (
+                            <span className="btn btn--light btn--sm">
+                              <Play size={13} fill="currentColor" />
+                              {prop.rooms.length} {prop.rooms.length === 1 ? 'Video' : 'Videos'}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      <h3 className="h-card__title">{prop.title}</h3>
+                      <div className="h-card__body">
+                        <div className="h-card__header">
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                            <span className={`badge badge--tone-${categoryTone(prop.status)}`}>
+                              {categoryLabel(prop.status)}
+                            </span>
+                            {prop.isCorner && (
+                              <span className="badge badge--tone-amber">Corner</span>
+                            )}
+                          </div>
+                          <span className="h-card__size">
+                            {prop.sizeLabel}
+                            {!plot && prop.stories ? ` · ${prop.stories}` : ''}
+                          </span>
+                        </div>
 
-                      <ul className="h-card__list">
-                        <li><MapPin size={16} /> <span>{prop.locationLabel}</span></li>
-                        <li><BedDouble size={16} /> <span>{prop.bedrooms} Bedrooms</span></li>
-                        <li><Bath size={16} /> <span>{prop.bathrooms} Bathrooms</span></li>
-                        <li><Car size={16} /> <span>{prop.garages} Car Parking</span></li>
-                      </ul>
+                        <h3 className="h-card__title">{prop.title}</h3>
 
-                      {prop.highlights.length > 0 && (
-                        <ul className="h-card__highlights">
-                          {prop.highlights.slice(0, 4).map((h) => (
-                            <li key={h}>
-                              <Check size={15} />
-                              <span>{h}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                        {plot ? (
+                          <ul className="h-card__list">
+                            <li><MapPin size={16} /> <span>{prop.locationLabel}</span></li>
+                            <li><Maximize2 size={16} /> <span>{prop.dimensions || prop.sizeLabel}</span></li>
+                            {prop.facing && <li><Compass size={16} /> <span>{prop.facing}</span></li>}
+                            {prop.roadWidth && <li><Route size={16} /> <span>{prop.roadWidth}</span></li>}
+                          </ul>
+                        ) : (
+                          <ul className="h-card__list">
+                            <li><MapPin size={16} /> <span>{prop.locationLabel}</span></li>
+                            <li><BedDouble size={16} /> <span>{prop.bedrooms} Bedrooms</span></li>
+                            <li><Bath size={16} /> <span>{prop.bathrooms} Bathrooms</span></li>
+                            {prop.stories ? (
+                              <li><Layers size={16} /> <span>{prop.stories}</span></li>
+                            ) : (
+                              <li><Car size={16} /> <span>{prop.garages} Car Parking</span></li>
+                            )}
+                          </ul>
+                        )}
 
-                      <div className="h-card__actions">
-                        <button className="btn btn--primary btn--sm" onClick={() => onViewProperty(prop)}>
-                          <Play size={14} />
-                          View Details & Videos
-                        </button>
-                        <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)}>
-                          <MessageCircle size={14} />
-                          WhatsApp Inquiry
-                        </button>
+                        {prop.highlights.length > 0 && (
+                          <ul className="h-card__highlights">
+                            {prop.highlights.slice(0, 4).map((h) => (
+                              <li key={h}>
+                                <Check size={15} />
+                                <span>{h}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="h-card__actions">
+                          <button className="btn btn--primary btn--sm" onClick={() => onViewProperty(prop)}>
+                            <Play size={14} />
+                            {prop.rooms.length > 0 ? 'View Details & Videos' : 'View Details'}
+                          </button>
+                          <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)}>
+                            <MessageCircle size={14} />
+                            WhatsApp Inquiry
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </article>
+                    </article>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

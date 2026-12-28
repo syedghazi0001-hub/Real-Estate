@@ -49,6 +49,7 @@ export async function ensureDatabase(env: Env): Promise<void> {
       cover_image TEXT NOT NULL,
       gallery_json TEXT NOT NULL DEFAULT '[]',
       highlights_json TEXT NOT NULL DEFAULT '[]',
+      specs_json TEXT NOT NULL DEFAULT '{}',
       youtube_tour_url TEXT DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
@@ -57,6 +58,7 @@ export async function ensureDatabase(env: Env): Promise<void> {
     `CREATE TABLE IF NOT EXISTS room_videos (
       id TEXT PRIMARY KEY,
       property_id TEXT NOT NULL,
+      floor_label TEXT NOT NULL DEFAULT '',
       room_name TEXT NOT NULL,
       subtitle TEXT NOT NULL DEFAULT '',
       description TEXT NOT NULL DEFAULT '',
@@ -104,7 +106,20 @@ export async function ensureDatabase(env: Env): Promise<void> {
     }
   }
 
-  // Seed default credentials ONLY if absent (never overwrites user-changed passwords)
+  // Safe auto-migration for existing D1 databases (no data loss)
+  const migrations = [
+    `ALTER TABLE properties ADD COLUMN specs_json TEXT NOT NULL DEFAULT '{}'`,
+    `ALTER TABLE room_videos ADD COLUMN floor_label TEXT NOT NULL DEFAULT ''`
+  ];
+  for (const sql of migrations) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists
+    }
+  }
+
+  // Seed default credentials ONLY if absent
   const devRow = await db.prepare('SELECT role FROM auth_credentials WHERE role = ?').bind('dev').first();
   if (!devRow) {
     const devPass = env.DEFAULT_DEV_PASSWORD || 'DevFsd@2026!';

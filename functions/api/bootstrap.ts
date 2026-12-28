@@ -20,6 +20,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     videosByProp.get(pid)!.push({
       id: v.id,
       propertyId: v.property_id,
+      floorLabel: String(v.floor_label || ''),
       roomName: v.room_name,
       subtitle: v.subtitle,
       description: v.description,
@@ -35,8 +36,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   const properties = ((propsRes.results || []) as Record<string, unknown>[]).map((p) => {
     let gallery: string[] = [];
     let highlights: string[] = [];
+    let specs: Record<string, unknown> = {};
     try { gallery = JSON.parse(String(p.gallery_json || '[]')); } catch {}
     try { highlights = JSON.parse(String(p.highlights_json || '[]')); } catch {}
+    try { specs = JSON.parse(String(p.specs_json || '{}')); } catch {}
     return {
       id: p.id,
       slug: p.slug,
@@ -51,6 +54,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
       bedrooms: Number(p.bedrooms || 0),
       bathrooms: Number(p.bathrooms || 0),
       garages: Number(p.garages || 0),
+      stories: String(specs.stories || ''),
+      coveredAreaSqFt: String(specs.coveredAreaSqFt || ''),
+      dimensions: String(specs.dimensions || ''),
+      facing: String(specs.facing || ''),
+      roadWidth: String(specs.roadWidth || ''),
+      isCorner: Boolean(specs.isCorner),
+      furnishing: String(specs.furnishing || ''),
+      possession: String(specs.possession || ''),
       locationLabel: p.location_label,
       summary: p.summary,
       coverImage: p.cover_image,

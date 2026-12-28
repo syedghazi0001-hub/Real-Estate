@@ -1,5 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Bath, BedDouble, MapPin, MessageCircle, Play, RotateCcw, Search, X } from 'lucide-react';
+import {
+  Bath,
+  BedDouble,
+  Compass,
+  Layers,
+  MapPin,
+  Maximize2,
+  MessageCircle,
+  Play,
+  RotateCcw,
+  Search,
+  X
+} from 'lucide-react';
 import { Branch, Property, SiteContent } from '../types';
 
 interface Props {
@@ -9,6 +21,10 @@ interface Props {
   onViewProperty: (property: Property) => void;
   onInquireProperty: (property: Property) => void;
 }
+
+const isPlotListing = (p: Property) =>
+  p.propertyType.toLowerCase().includes('plot') ||
+  (p.bedrooms === 0 && p.bathrooms === 0 && p.garages === 0);
 
 export const PropertyGrid: React.FC<Props> = ({
   content,
@@ -43,7 +59,7 @@ export const PropertyGrid: React.FC<Props> = ({
       if (purposeFilter !== 'all' && p.purpose !== purposeFilter) return false;
       if (categoryFilter !== 'all' && p.status !== categoryFilter) return false;
       if (q) {
-        const hay = `${p.title} ${p.locationLabel} ${p.sizeLabel} ${p.propertyType} ${p.status}`.toLowerCase();
+        const hay = `${p.title} ${p.locationLabel} ${p.sizeLabel} ${p.propertyType} ${p.status} ${p.stories || ''} ${p.facing || ''} ${p.dimensions || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -74,7 +90,7 @@ export const PropertyGrid: React.FC<Props> = ({
             <Search size={18} className="search-box__icon" />
             <input
               className="search-box__input"
-              placeholder="Search society, size, or house..."
+              placeholder="Search society, size, single/double storey, or plot..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -149,51 +165,85 @@ export const PropertyGrid: React.FC<Props> = ({
           </div>
         ) : (
           <div className="prop-grid">
-            {filtered.map((prop) => (
-              <article key={prop.id} className="prop-card">
-                <div className="prop-card__img" onClick={() => onViewProperty(prop)}>
-                  <img src={prop.coverImage} alt={prop.title} loading="lazy" />
-                  <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span className={`badge badge--tone-${getCategoryTone(prop.status)}`}>
-                      {getCategoryLabel(prop.status)}
-                    </span>
-                    <span className="badge" style={{ background: 'rgba(15,15,13,0.75)', color: '#fff' }}>
-                      {prop.purpose}
-                    </span>
-                  </div>
-                  {prop.rooms.length > 0 && (
-                    <div style={{ position: 'absolute', bottom: 12, right: 12 }}>
-                      <span className="badge" style={{ background: 'rgba(15,15,13,0.82)', color: '#fff', gap: 5 }}>
-                        <Play size={11} fill="currentColor" /> {prop.rooms.length} Clips
+            {filtered.map((prop) => {
+              const plot = isPlotListing(prop);
+              return (
+                <article key={prop.id} className="prop-card">
+                  <div className="prop-card__img" onClick={() => onViewProperty(prop)}>
+                    <img src={prop.coverImage} alt={prop.title} loading="lazy" />
+                    <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span className={`badge badge--tone-${getCategoryTone(prop.status)}`}>
+                        {getCategoryLabel(prop.status)}
                       </span>
+                      <span className="badge" style={{ background: 'rgba(15,15,13,0.75)', color: '#fff' }}>
+                        {prop.purpose}
+                      </span>
+                      {prop.isCorner && (
+                        <span className="badge badge--tone-amber">Corner</span>
+                      )}
                     </div>
-                  )}
-                </div>
-
-                <div className="prop-card__body">
-                  <div style={{ fontSize: '0.74rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 700 }}>
-                    {prop.sizeLabel} · {prop.propertyType}
-                  </div>
-                  <h3 className="display-h3" style={{ fontSize: '1.28rem', marginTop: 6 }}>{prop.title}</h3>
-                  <div className="prop-card__price">{prop.pricePkr}</div>
-
-                  <div className="prop-card__meta">
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MapPin size={14} /> {prop.locationLabel}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><BedDouble size={14} /> {prop.bedrooms}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Bath size={14} /> {prop.bathrooms}</span>
+                    {prop.rooms.length > 0 && (
+                      <div style={{ position: 'absolute', bottom: 12, right: 12 }}>
+                        <span className="badge" style={{ background: 'rgba(15,15,13,0.82)', color: '#fff', gap: 5 }}>
+                          <Play size={11} fill="currentColor" /> {prop.rooms.length} {prop.rooms.length === 1 ? 'Clip' : 'Clips'}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="prop-card__footer">
-                    <button className="btn btn--primary btn--sm" style={{ flex: 1 }} onClick={() => onViewProperty(prop)}>
-                      View Details
-                    </button>
-                    <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)} aria-label="Inquire on WhatsApp">
-                      <MessageCircle size={15} />
-                    </button>
+                  <div className="prop-card__body">
+                    <div style={{ fontSize: '0.74rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 700 }}>
+                      {prop.sizeLabel} · {prop.propertyType}
+                    </div>
+                    <h3 className="display-h3" style={{ fontSize: '1.28rem', marginTop: 6 }}>{prop.title}</h3>
+                    <div className="prop-card__price">{prop.pricePkr}</div>
+
+                    <div className="prop-card__meta">
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <MapPin size={14} /> {prop.locationLabel}
+                      </span>
+                      {plot ? (
+                        <>
+                          {prop.dimensions && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                              <Maximize2 size={14} /> {prop.dimensions}
+                            </span>
+                          )}
+                          {prop.facing && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                              <Compass size={14} /> {prop.facing}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <BedDouble size={14} /> {prop.bedrooms}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <Bath size={14} /> {prop.bathrooms}
+                          </span>
+                          {prop.stories && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                              <Layers size={14} /> {prop.stories}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <div className="prop-card__footer">
+                      <button className="btn btn--primary btn--sm" style={{ flex: 1 }} onClick={() => onViewProperty(prop)}>
+                        View Details
+                      </button>
+                      <button className="btn btn--outline btn--sm" onClick={() => onInquireProperty(prop)} aria-label="Inquire on WhatsApp">
+                        <MessageCircle size={15} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
