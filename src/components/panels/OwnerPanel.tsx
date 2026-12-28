@@ -39,6 +39,7 @@ import {
 import { openWhatsappRedirect } from '../../lib/whatsapp';
 import { MediaUploadField } from './MediaUploadField';
 import { FLOOR_OPTIONS, STORY_OPTIONS } from '../../data/defaultData';
+import { geocodePlaceName, parseLatLngFromInput } from '../../lib/locationSearch';
 
 type OwnerTab = 'leads' | 'properties' | 'categories' | 'hero' | 'branches' | 'security';
 
@@ -442,6 +443,45 @@ export const OwnerPanel: React.FC<Props> = ({
                     <label className="field-label">Property Type</label>
                     <input className="input" value={editingProp.propertyType} onChange={(e) => setEditingProp({ ...editingProp, propertyType: e.target.value })} />
                   </div>
+                </div>
+
+
+                <div className="panel-item-row" style={{ display: 'grid', gap: 8 }}>
+                  <label className="field-label" style={{ margin: 0 }}>Exact Map Pin (for Automatic Nearby Search)</label>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <input
+                      className="input"
+                      style={{ flex: 1, minWidth: 220 }}
+                      placeholder="Paste Google Maps link OR lat, lng (e.g. 31.4316, 73.1282)"
+                      defaultValue={editingProp.lat && editingProp.lng ? `${editingProp.lat}, ${editingProp.lng}` : ''}
+                      onBlur={(e) => {
+                        const parsed = parseLatLngFromInput(e.target.value);
+                        if (parsed) {
+                          setEditingProp({ ...editingProp, lat: parsed.lat, lng: parsed.lng });
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      onClick={async () => {
+                        const coords = await geocodePlaceName(editingProp.locationLabel || editingProp.title, content.officeCity);
+                        if (coords) {
+                          setEditingProp({ ...editingProp, lat: coords.lat, lng: coords.lng });
+                          showToast(`Pin found: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`);
+                        } else {
+                          showToast('Could not auto-find pin. Paste a Google Maps link instead.');
+                        }
+                      }}
+                    >
+                      Auto-Find Pin
+                    </button>
+                  </div>
+                  {editingProp.lat && editingProp.lng && (
+                    <div style={{ fontSize: '0.78rem', color: '#155c3c', fontWeight: 600 }}>
+                      Saved pin: {editingProp.lat.toFixed(5)}, {editingProp.lng.toFixed(5)} — nearby searches will match this automatically.
+                    </div>
+                  )}
                 </div>
 
                 <MediaUploadField

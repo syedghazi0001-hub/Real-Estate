@@ -6,6 +6,8 @@ import {
   Car,
   Check,
   Compass,
+  ExternalLink,
+  Heart,
   Layers,
   MapPin,
   Maximize2,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Branch, Property, RoomVideo, SiteContent } from '../types';
 import { extractYoutubeId } from '../lib/storageRouter';
+import { buildGoogleMapsUrl } from '../lib/locationSearch';
 
 interface Props {
   content: SiteContent;
@@ -24,6 +27,8 @@ interface Props {
   branch?: Branch;
   onBack: () => void;
   onInquire: (property: Property, roomContext?: string) => void;
+  isSaved?: boolean;
+  onToggleSave?: (id: string) => void;
 }
 
 const isPlotListing = (p: Property) =>
@@ -126,7 +131,7 @@ const RoomVideoRow: React.FC<{
   );
 };
 
-export const PropertyDetailView: React.FC<Props> = ({ content, property, branch, onBack, onInquire }) => {
+export const PropertyDetailView: React.FC<Props> = ({ content, property, branch, onBack, onInquire, isSaved = false, onToggleSave }) => {
   const allRooms = property.rooms || [];
   const [selectedFloor, setSelectedFloor] = useState<string>('all');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -210,9 +215,19 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
 
               <h1 className="pd-hero__title">{property.title}</h1>
 
-              <div className="pd-hero__loc">
-                <MapPin size={16} />
-                <span>{property.locationLabel}</span>
+              <div className="pd-hero__loc" style={{ flexWrap: 'wrap', gap: 12 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={16} />
+                  {property.locationLabel}
+                </span>
+                <a
+                  href={buildGoogleMapsUrl(property.lat, property.lng, property.locationLabel)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#e5a93b', fontSize: '0.86rem', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  Open in Google Maps <ExternalLink size={13} />
+                </a>
               </div>
             </div>
 
@@ -220,10 +235,23 @@ export const PropertyDetailView: React.FC<Props> = ({ content, property, branch,
               <div className="pd-price-card__label">Price</div>
               <div className="pd-price-card__value">{property.pricePkr}</div>
               {branch && <div className="pd-price-card__meta">{branch.name} · {branch.managerName}</div>}
-              <button className="btn btn--accent" style={{ width: '100%' }} onClick={() => onInquire(property)}>
-                <MessageCircle size={16} />
-                WhatsApp Inquiry
-              </button>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <button className="btn btn--accent" style={{ width: '100%' }} onClick={() => onInquire(property)}>
+                  <MessageCircle size={16} />
+                  WhatsApp Inquiry
+                </button>
+                {onToggleSave && (
+                  <button
+                    type="button"
+                    className="btn btn--outline-light btn--sm"
+                    style={{ width: '100%' }}
+                    onClick={() => onToggleSave(property.id)}
+                  >
+                    <Heart size={15} fill={isSaved ? '#e5a93b' : 'none'} color={isSaved ? '#e5a93b' : 'currentColor'} />
+                    {isSaved ? 'Saved in Shortlist' : 'Save to Shortlist'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

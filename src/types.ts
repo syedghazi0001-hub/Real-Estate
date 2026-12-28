@@ -124,6 +124,8 @@ export interface Property {
   furnishing?: string;
   possession?: string;
   locationLabel: string;
+  lat?: number;
+  lng?: number;
   summary: string;
   coverImage: string;
   gallery: string[];

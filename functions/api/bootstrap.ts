@@ -63,6 +63,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
       furnishing: String(specs.furnishing || ''),
       possession: String(specs.possession || ''),
       locationLabel: p.location_label,
+      lat: typeof specs.lat === 'number' ? specs.lat : undefined,
+      lng: typeof specs.lng === 'number' ? specs.lng : undefined,
       summary: p.summary,
       coverImage: p.cover_image,
       gallery,

@@ -27,7 +27,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     roadWidth: sanitizeText(p.roadWidth, 40),
     isCorner: Boolean(p.isCorner),
     furnishing: sanitizeText(p.furnishing, 40),
-    possession: sanitizeText(p.possession, 60)
+    possession: sanitizeText(p.possession, 60),
+    lat: typeof p.lat === 'number' && Number.isFinite(p.lat) ? p.lat : undefined,
+    lng: typeof p.lng === 'number' && Number.isFinite(p.lng) ? p.lng : undefined
   };
 
   await env.DB
