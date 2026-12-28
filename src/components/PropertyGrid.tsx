@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bath, BedDouble, MapPin, MessageCircle, Play, Search } from 'lucide-react';
+import { Bath, BedDouble, MapPin, MessageCircle, Play, RotateCcw, Search, X } from 'lucide-react';
 import { Branch, Property, SiteContent } from '../types';
 
 interface Props {
@@ -19,22 +19,45 @@ export const PropertyGrid: React.FC<Props> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [branchFilter, setBranchFilter] = useState('all');
-  const [purposeFilter, setPurposeFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [purposeFilter, setPurposeFilter] = useState<'all' | 'sale' | 'rent'>('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const categories = content.categories || [];
+
+  const getCategoryLabel = (slug: string) =>
+    categories.find((c) => c.slug === slug)?.label || slug;
+
+  const getCategoryTone = (slug: string) => {
+    const found = categories.find((c) => c.slug === slug);
+    if (found) return found.tone;
+    if (slug === 'available') return 'green';
+    if (slug === 'reserved') return 'amber';
+    if (slug === 'sold') return 'red';
+    return 'neutral';
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return properties.filter((p) => {
       if (branchFilter !== 'all' && p.branchId !== branchFilter) return false;
       if (purposeFilter !== 'all' && p.purpose !== purposeFilter) return false;
-      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (categoryFilter !== 'all' && p.status !== categoryFilter) return false;
       if (q) {
-        const hay = `${p.title} ${p.locationLabel} ${p.sizeLabel} ${p.propertyType}`.toLowerCase();
+        const hay = `${p.title} ${p.locationLabel} ${p.sizeLabel} ${p.propertyType} ${p.status}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [properties, query, branchFilter, purposeFilter, statusFilter]);
+  }, [properties, query, branchFilter, purposeFilter, categoryFilter]);
+
+  const hasFilters = query.trim() !== '' || branchFilter !== 'all' || purposeFilter !== 'all' || categoryFilter !== 'all';
+
+  const clearFilters = () => {
+    setQuery('');
+    setBranchFilter('all');
+    setPurposeFilter('all');
+    setCategoryFilter('all');
+  };
 
   return (
     <section id="properties" className="section section--surface">
@@ -45,47 +68,90 @@ export const PropertyGrid: React.FC<Props> = ({
             <h2 className="display-h2">{content.catalogTitle}</h2>
             <p className="section__desc">{content.catalogDescription}</p>
           </div>
-          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
+          <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
             Showing {filtered.length} of {properties.length} properties
           </div>
         </div>
 
-        <div className="filters-bar">
-          <div style={{ position: 'relative' }}>
-            <Search size={16} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', opacity: 0.45 }} />
+        {/* Fun, effortless search bar + branch selector */}
+        <div className="search-shell">
+          <div className="search-box">
+            <Search size={18} className="search-box__icon" />
             <input
-              className="input"
-              style={{ paddingLeft: 38 }}
-              placeholder="Search society, marla, kanal..."
+              className="search-box__input"
+              placeholder="Try searching: Canal Road, 1 Kanal, Villa, DHA..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
+            {query && (
+              <button type="button" className="search-box__clear" onClick={() => setQuery('')} aria-label="Clear search">
+                <X size={15} />
+              </button>
+            )}
           </div>
 
-          <select className="select" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
+          <select className="select search-shell__branch" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
             <option value="all">All Branches</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </select>
 
-          <select className="select" value={purposeFilter} onChange={(e) => setPurposeFilter(e.target.value)}>
-            <option value="all">Sale & Rent</option>
-            <option value="sale">For Sale</option>
-            <option value="rent">For Rent</option>
-          </select>
+          {hasFilters && (
+            <button type="button" className="btn btn--outline btn--sm" onClick={clearFilters}>
+              <RotateCcw size={14} /> Reset
+            </button>
+          )}
+        </div>
 
-          <select className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All Statuses</option>
-            <option value="available">Available</option>
-            <option value="reserved">Reserved</option>
-            <option value="sold">Sold</option>
-          </select>
+        {/* Interactive filter pills for purpose + dynamic categories */}
+        <div className="pill-row" role="group" aria-label="Quick property filters">
+          <button
+            type="button"
+            className={`filter-pill ${purposeFilter === 'all' && categoryFilter === 'all' ? 'filter-pill--active' : ''}`}
+            onClick={() => { setPurposeFilter('all'); setCategoryFilter('all'); }}
+          >
+            All <span className="filter-pill__count">{properties.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`filter-pill ${purposeFilter === 'sale' ? 'filter-pill--active' : ''}`}
+            onClick={() => setPurposeFilter(purposeFilter === 'sale' ? 'all' : 'sale')}
+          >
+            For Sale <span className="filter-pill__count">{properties.filter((p) => p.purpose === 'sale').length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`filter-pill ${purposeFilter === 'rent' ? 'filter-pill--active' : ''}`}
+            onClick={() => setPurposeFilter(purposeFilter === 'rent' ? 'all' : 'rent')}
+          >
+            For Rent <span className="filter-pill__count">{properties.filter((p) => p.purpose === 'rent').length}</span>
+          </button>
+
+          {categories.map((cat) => {
+            const count = properties.filter((p) => p.status === cat.slug).length;
+            const active = categoryFilter === cat.slug;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                className={`filter-pill ${active ? 'filter-pill--active' : ''}`}
+                onClick={() => setCategoryFilter(active ? 'all' : cat.slug)}
+              >
+                {cat.label} <span className="filter-pill__count">{count}</span>
+              </button>
+            );
+          })}
         </div>
 
         {filtered.length === 0 ? (
-          <div className="panel-card" style={{ textAlign: 'center', padding: 48 }}>
-            <p style={{ margin: 0, color: 'var(--ink-soft)' }}>No matching properties found. Try clearing one of the filters.</p>
+          <div className="panel-card" style={{ textAlign: 'center', padding: 52 }}>
+            <p style={{ margin: '0 0 16px', color: 'var(--ink-soft)' }}>No matching properties found for these filters.</p>
+            <button type="button" className="btn btn--primary btn--sm" onClick={clearFilters}>
+              <RotateCcw size={14} /> Clear All Filters
+            </button>
           </div>
         ) : (
           <div className="prop-grid">
@@ -93,15 +159,17 @@ export const PropertyGrid: React.FC<Props> = ({
               <article key={prop.id} className="prop-card">
                 <div className="prop-card__img" onClick={() => onViewProperty(prop)}>
                   <img src={prop.coverImage} alt={prop.title} loading="lazy" />
-                  <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6 }}>
-                    <span className={`badge badge--${prop.status}`}>{prop.status}</span>
-                    <span className="badge badge--neutral" style={{ background: 'rgba(23,22,20,0.72)', color: '#fff' }}>
+                  <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <span className={`badge badge--tone-${getCategoryTone(prop.status)}`}>
+                      {getCategoryLabel(prop.status)}
+                    </span>
+                    <span className="badge" style={{ background: 'rgba(15,15,13,0.75)', color: '#fff' }}>
                       {prop.purpose}
                     </span>
                   </div>
                   {prop.rooms.length > 0 && (
                     <div style={{ position: 'absolute', bottom: 12, right: 12 }}>
-                      <span className="badge" style={{ background: 'rgba(23,22,20,0.82)', color: '#fff', gap: 5 }}>
+                      <span className="badge" style={{ background: 'rgba(15,15,13,0.82)', color: '#fff', gap: 5 }}>
                         <Play size={11} fill="currentColor" /> {prop.rooms.length} Clips
                       </span>
                     </div>
@@ -109,10 +177,10 @@ export const PropertyGrid: React.FC<Props> = ({
                 </div>
 
                 <div className="prop-card__body">
-                  <div style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--accent-dark)', fontWeight: 700 }}>
                     {prop.sizeLabel} · {prop.propertyType}
                   </div>
-                  <h3 className="display-h3" style={{ fontSize: '1.38rem', marginTop: 4 }}>{prop.title}</h3>
+                  <h3 className="display-h3" style={{ fontSize: '1.28rem', marginTop: 6 }}>{prop.title}</h3>
                   <div className="prop-card__price">{prop.pricePkr}</div>
 
                   <div className="prop-card__meta">

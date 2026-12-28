@@ -1,5 +1,5 @@
 export type StorageProvider = 'r2' | 'b2' | 'youtube';
-export type PropertyStatus = 'available' | 'reserved' | 'sold';
+export type PropertyStatus = string;
 export type PropertyPurpose = 'sale' | 'rent';
 export type InquiryStatus = 'new' | 'contacted' | 'visit_scheduled' | 'closed';
 export type UserRole = 'owner' | 'dev';
@@ -20,6 +20,13 @@ export interface StatItem {
   label: string;
 }
 
+export interface CategoryTag {
+  id: string;
+  slug: string;
+  label: string;
+  tone: 'green' | 'amber' | 'red' | 'neutral';
+}
+
 export interface SiteContent {
   brandName: string;
   brandTagline: string;
@@ -35,9 +42,13 @@ export interface SiteContent {
     branches: string;
     contact: string;
   };
+  heroMode: 'slideshow' | 'video';
+  heroSingleVideoUrl: string;
+  heroHeadline: string;
   heroSlides: HeroSlide[];
   heroSecondaryCta: string;
   stats: StatItem[];
+  categories: CategoryTag[];
   showcaseEyebrow: string;
   showcaseTitle: string;
   showcaseDescription: string;

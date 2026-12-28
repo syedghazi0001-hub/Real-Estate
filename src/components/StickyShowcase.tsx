@@ -10,6 +10,10 @@ interface Props {
   onInquireProperty: (property: Property) => void;
 }
 
+/**
+ * Stable alternating featured property cards.
+ * Every card stays firmly in place — no disappearing or overlapping sticky stacks.
+ */
 export const StickyShowcase: React.FC<Props> = ({
   content,
   properties,
@@ -25,6 +29,18 @@ export const StickyShowcase: React.FC<Props> = ({
   const branchName = (branchId: string) =>
     branches.find((b) => b.id === branchId)?.name || 'Main Office';
 
+  const categoryLabel = (status: string) =>
+    content.categories?.find((c) => c.slug === status)?.label || status;
+
+  const categoryTone = (status: string) => {
+    const found = content.categories?.find((c) => c.slug === status);
+    if (found) return found.tone;
+    if (status === 'available') return 'green';
+    if (status === 'reserved') return 'amber';
+    if (status === 'sold') return 'red';
+    return 'neutral';
+  };
+
   return (
     <section id="featured" className="section">
       <div className="wrap">
@@ -34,34 +50,32 @@ export const StickyShowcase: React.FC<Props> = ({
             <h2 className="display-h2">{content.showcaseTitle}</h2>
             <p className="section__desc">{content.showcaseDescription}</p>
           </div>
-          <a href="#properties" className="btn btn--outline btn--reactive">
+          <a href="#properties" className="btn btn--outline">
             View All Properties
             <ArrowUpRight size={16} />
           </a>
         </div>
 
-        {/* Stacked paired cards: BOTH image and details belong together and scroll cleanly as one unit */}
-        <div className="paired-stack">
+        <div className="featured-list">
           {items.map((prop, idx) => (
             <article
               key={prop.id}
-              className="paired-card"
-              style={{ top: `${96 + idx * 18}px`, zIndex: idx + 1 }}
+              className={`featured-row ${idx % 2 === 1 ? 'featured-row--reverse' : ''}`}
             >
               <div
-                className="paired-card__media"
+                className="featured-row__media"
                 onClick={() => onViewProperty(prop)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => { if (e.key === 'Enter') onViewProperty(prop); }}
               >
                 <img src={prop.coverImage} alt={prop.title} />
-                <div className="paired-card__media-overlay">
+                <div className="featured-row__overlay">
                   <div>
-                    <div className="paired-card__media-loc">
+                    <div className="featured-row__loc">
                       {prop.locationLabel} · {prop.sizeLabel}
                     </div>
-                    <div className="paired-card__price">{prop.pricePkr}</div>
+                    <div className="featured-row__price">{prop.pricePkr}</div>
                   </div>
                   <span className="btn btn--light btn--sm">
                     <Play size={13} fill="currentColor" />
@@ -70,18 +84,20 @@ export const StickyShowcase: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="paired-card__body">
-                <div className="paired-card__top">
+              <div className="featured-row__body">
+                <div className="featured-row__top">
                   <span className="showcase-item__index">
                     {String(idx + 1).padStart(2, '0')} / {branchName(prop.branchId)}
                   </span>
-                  <span className={`badge badge--${prop.status}`}>{prop.status}</span>
+                  <span className={`badge badge--tone-${categoryTone(prop.status)}`}>
+                    {categoryLabel(prop.status)}
+                  </span>
                 </div>
 
-                <h3 className="display-h3 paired-card__title">{prop.title}</h3>
-                <p className="paired-card__summary">{prop.summary}</p>
+                <h3 className="display-h3 featured-row__title">{prop.title}</h3>
+                <p className="featured-row__summary">{prop.summary}</p>
 
-                <div className="paired-card__specs">
+                <div className="featured-row__specs">
                   <span><MapPin size={15} /> {prop.locationLabel}</span>
                   <span><BedDouble size={15} /> {prop.bedrooms} Beds</span>
                   <span><Bath size={15} /> {prop.bathrooms} Baths</span>
@@ -89,25 +105,19 @@ export const StickyShowcase: React.FC<Props> = ({
                 </div>
 
                 {prop.highlights.length > 0 && (
-                  <div className="paired-card__tags">
+                  <div className="featured-row__tags">
                     {prop.highlights.slice(0, 4).map((tag) => (
                       <span key={tag} className="paired-tag">{tag}</span>
                     ))}
                   </div>
                 )}
 
-                <div className="paired-card__actions">
-                  <button
-                    className="btn btn--primary btn--reactive"
-                    onClick={() => onViewProperty(prop)}
-                  >
+                <div className="featured-row__actions">
+                  <button className="btn btn--primary" onClick={() => onViewProperty(prop)}>
                     <Play size={14} />
                     View Details & Videos
                   </button>
-                  <button
-                    className="btn btn--outline btn--reactive"
-                    onClick={() => onInquireProperty(prop)}
-                  >
+                  <button className="btn btn--outline" onClick={() => onInquireProperty(prop)}>
                     <MessageCircle size={14} />
                     WhatsApp Inquiry
                   </button>

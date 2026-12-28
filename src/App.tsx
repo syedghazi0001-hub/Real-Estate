@@ -5,8 +5,7 @@ import { DEFAULT_BRANCHES, DEFAULT_PROPERTIES, DEFAULT_SITE_CONTENT } from './da
 import { checkSession, fetchBootstrap } from './lib/api';
 import { computeStorageSummary } from './lib/storageRouter';
 import { Navbar } from './components/Navbar';
-import { IntroMarquee } from './components/IntroMarquee';
-import { HeroSlideshow } from './components/HeroSlideshow';
+import { IntroHeroStage } from './components/IntroHeroStage';
 import { StatsStrip } from './components/StatsStrip';
 import { StickyShowcase } from './components/StickyShowcase';
 import { PropertyGrid } from './components/PropertyGrid';
@@ -57,7 +56,8 @@ export default function App() {
     setModalState({ open: true, property: property || null, roomContext });
   };
 
-  if (path === '/dev-panel') {
+  // Developer CMS route: /developer (and /dev-panel alias)
+  if (path === '/developer' || path === '/dev-panel') {
     if (sessionRole !== 'dev') {
       return (
         <PanelLogin
@@ -83,6 +83,7 @@ export default function App() {
     );
   }
 
+  // Owner Panel route: /control
   if (path === '/control') {
     if (!sessionRole) {
       return (
@@ -101,6 +102,8 @@ export default function App() {
         content={data.siteContent}
         branches={data.branches}
         properties={data.properties}
+        storage={data.storage}
+        onDataChange={refreshData}
         onBackHome={() => navigate('/')}
         onLoggedOut={() => { setSessionRole(null); navigate('/'); }}
       />
@@ -157,15 +160,10 @@ export default function App() {
       />
 
       <main>
-        <IntroMarquee
-          properties={data.properties}
-          brandName={data.siteContent.brandName}
-          onSelectProperty={(p) => navigate(`/property/${p.slug || p.id}`)}
-          onScrollToHero={() => document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' })}
-        />
-
-        <HeroSlideshow
+        <IntroHeroStage
           content={data.siteContent}
+          properties={data.properties}
+          onSelectProperty={(p) => navigate(`/property/${p.slug || p.id}`)}
           onExplore={() => document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' })}
           onWhatsapp={() => openInquiry()}
         />
@@ -199,7 +197,7 @@ export default function App() {
                 {data.siteContent.ctaBandDescription}
               </p>
             </div>
-            <button className="btn btn--accent btn--reactive" onClick={() => openInquiry()}>
+            <button className="btn btn--accent" onClick={() => openInquiry()}>
               <MessageCircle size={17} />
               {data.siteContent.ctaBandButton}
             </button>

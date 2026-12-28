@@ -4,7 +4,7 @@ import { Env, getSessionSecret, jsonResponse, verifySession } from '../../_lib/s
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   const row = await env.DB.prepare('SELECT data_json, updated_at FROM site_content WHERE id = 1').first<{ data_json: string; updated_at: number }>();
   if (!row) return jsonResponse({ siteContent: null, updatedAt: 0 });
@@ -14,13 +14,13 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return jsonResponse({ error: 'Invalid JSON.' }, 400); }
 
   const serialized = JSON.stringify(body.siteContent || {});
-  if (serialized.length > 200000) {
+  if (serialized.length > 250000) {
     return jsonResponse({ error: 'Content payload too large.' }, 400);
   }
 

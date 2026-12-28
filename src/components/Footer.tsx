@@ -9,6 +9,15 @@ interface Props {
 }
 
 export const Footer: React.FC<Props> = ({ content, onNavigate, onOpenInquiry }) => {
+  const jumpTo = (id: string) => {
+    if (window.location.pathname !== '/') {
+      onNavigate('/');
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <footer className="footer">
       <div className="wrap">
@@ -21,16 +30,23 @@ export const Footer: React.FC<Props> = ({ content, onNavigate, onOpenInquiry }) 
                 <div className="nav__tagline">{content.brandTagline}</div>
               </div>
             </div>
-            <p style={{ color: 'var(--dark-muted)', maxWidth: 380, fontSize: '0.9rem' }}>
+            <p style={{ color: 'var(--dark-muted)', maxWidth: 400, fontSize: '0.92rem', lineHeight: 1.65 }}>
               {content.footerBlurb}
             </p>
           </div>
 
           <div>
-            <div style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#d6ba84', marginBottom: 14, fontWeight: 600 }}>
-              Direct Contact
+            <div className="footer-heading">Explore</div>
+            <div className="footer-links">
+              <button type="button" onClick={() => jumpTo('featured')}>{content.navLabels.featured}</button>
+              <button type="button" onClick={() => jumpTo('properties')}>{content.navLabels.listings}</button>
+              <button type="button" onClick={() => jumpTo('branches')}>{content.navLabels.branches}</button>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.9rem', color: 'var(--dark-muted)' }}>
+          </div>
+
+          <div>
+            <div className="footer-heading">Direct Contact</div>
+            <div className="footer-links">
               <span>{content.primaryPhone}</span>
               <span>{content.primaryEmail}</span>
               <span>{content.officeCity}</span>
@@ -40,25 +56,11 @@ export const Footer: React.FC<Props> = ({ content, onNavigate, onOpenInquiry }) 
               </button>
             </div>
           </div>
-
-          <div>
-            <div style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#d6ba84', marginBottom: 14, fontWeight: 600 }}>
-              Management Access
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.9rem', color: 'var(--dark-muted)' }}>
-              <a href="/control" onClick={(e) => { e.preventDefault(); onNavigate('/control'); }} style={{ cursor: 'pointer' }}>
-                Owner Panel (/control)
-              </a>
-              <a href="/dev-panel" onClick={(e) => { e.preventDefault(); onNavigate('/dev-panel'); }} style={{ cursor: 'pointer' }}>
-                Developer CMS (/dev-panel)
-              </a>
-            </div>
-          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, paddingTop: 24, fontSize: '0.8rem', color: 'var(--dark-muted)' }}>
+        <div className="footer-bottom">
           <span>{content.footerCopyright}</span>
-          <span>Powered by Cloudflare D1 · R2 · Backblaze B2 · Cloudinary</span>
+          <span>Faisalabad Residential & Commercial Advisory</span>
         </div>
       </div>
     </footer>

@@ -14,7 +14,7 @@ export const Navbar: React.FC<Props> = ({ content, solid = false, onNavigate, on
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 80);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -34,12 +34,16 @@ export const Navbar: React.FC<Props> = ({ content, solid = false, onNavigate, on
 
   return (
     <>
-      <header className={`nav ${isSolid ? 'nav--solid' : ''}`}>
+      <header className={`nav ${isSolid ? 'nav--solid' : 'nav--over-media'}`}>
         <div className="wrap nav__inner">
           <a
             href="/"
             className="nav__brand"
-            onClick={(e) => { e.preventDefault(); onNavigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           >
             <div className="nav__mark">{content.brandMonogram}</div>
             <div>
@@ -74,16 +78,20 @@ export const Navbar: React.FC<Props> = ({ content, solid = false, onNavigate, on
         <div className="mobile-drawer">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div className="nav__title" style={{ color: '#fff' }}>{content.brandName}</div>
-            <button className="nav__menu-btn" style={{ display: 'inline-flex', color: '#fff' }} onClick={() => setOpen(false)} aria-label="Close menu">
+            <button
+              className="nav__menu-btn"
+              style={{ display: 'inline-flex', color: '#fff' }}
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+            >
               <X size={18} />
             </button>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22, fontFamily: 'var(--font-display)', fontSize: '2.2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 22, fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 700 }}>
             <a onClick={() => jumpTo('featured')} style={{ cursor: 'pointer' }}>{content.navLabels.featured}</a>
             <a onClick={() => jumpTo('properties')} style={{ cursor: 'pointer' }}>{content.navLabels.listings}</a>
             <a onClick={() => jumpTo('branches')} style={{ cursor: 'pointer' }}>{content.navLabels.branches}</a>
-            <a onClick={() => { setOpen(false); onNavigate('/control'); }} style={{ cursor: 'pointer', fontSize: '1.3rem', color: '#d6ba84' }}>Owner Panel</a>
           </div>
 
           <button className="btn btn--accent" onClick={() => { setOpen(false); onOpenInquiry(); }}>

@@ -15,7 +15,7 @@ import {
 } from '../types';
 import { computeStorageSummary } from './storageRouter';
 
-const LS_CONTENT = 'fre_cms_content_v1';
+const LS_CONTENT = 'fre_cms_content_v2';
 const LS_BRANCHES = 'fre_branches_v1';
 const LS_PROPERTIES = 'fre_properties_v1';
 const LS_INQUIRIES = 'fre_inquiries_v1';
@@ -46,8 +46,29 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
+function normalizeSiteContent(raw?: Partial<SiteContent> | null): SiteContent {
+  return {
+    ...DEFAULT_SITE_CONTENT,
+    ...(raw || {}),
+    navLabels: {
+      ...DEFAULT_SITE_CONTENT.navLabels,
+      ...(raw?.navLabels || {})
+    },
+    storageConfig: {
+      ...DEFAULT_SITE_CONTENT.storageConfig,
+      ...(raw?.storageConfig || {})
+    },
+    heroMode: raw?.heroMode === 'video' ? 'video' : 'slideshow',
+    heroSingleVideoUrl: raw?.heroSingleVideoUrl || '',
+    heroHeadline: raw?.heroHeadline || DEFAULT_SITE_CONTENT.heroHeadline,
+    heroSlides: Array.isArray(raw?.heroSlides) && raw!.heroSlides.length > 0 ? raw!.heroSlides : DEFAULT_SITE_CONTENT.heroSlides,
+    stats: Array.isArray(raw?.stats) && raw!.stats.length > 0 ? raw!.stats : DEFAULT_SITE_CONTENT.stats,
+    categories: Array.isArray(raw?.categories) && raw!.categories.length > 0 ? raw!.categories : DEFAULT_SITE_CONTENT.categories
+  };
+}
+
 function getLocalBootstrap(): AppBootstrapData {
-  const siteContent = readJson<SiteContent>(LS_CONTENT, DEFAULT_SITE_CONTENT);
+  const siteContent = normalizeSiteContent(readJson<Partial<SiteContent> | null>(LS_CONTENT, null));
   const branches = readJson<Branch[]>(LS_BRANCHES, DEFAULT_BRANCHES);
   const properties = readJson<Property[]>(LS_PROPERTIES, DEFAULT_PROPERTIES);
   return {
@@ -68,7 +89,7 @@ export async function fetchBootstrap(): Promise<AppBootstrapData> {
         const data = await res.json();
         return {
           mode: 'live',
-          siteContent: data.siteContent || DEFAULT_SITE_CONTENT,
+          siteContent: normalizeSiteContent(data.siteContent),
           branches: Array.isArray(data.branches) && data.branches.length > 0 ? data.branches : DEFAULT_BRANCHES,
           properties: Array.isArray(data.properties) && data.properties.length > 0 ? data.properties : DEFAULT_PROPERTIES,
           storage: data.storage || computeStorageSummary(data.properties || DEFAULT_PROPERTIES)
@@ -79,6 +100,62 @@ export async function fetchBootstrap(): Promise<AppBootstrapData> {
     // Fall through to local preview mode
   }
   return getLocalBootstrap();
+}
+
+export interface UploadMediaResult {
+  ok: boolean;
+  url?: string;
+  sizeMb?: number;
+  error?: string;
+}
+
+/**
+ * Real file upload helper:
+ * - In live Cloudflare Pages mode, posts multipart/form-data to POST /api/upload (stored in R2 VIDEO_BUCKET).
+ * - In local preview mode, creates a local data URL (for small images) or object URL (for videos) so preview works immediately.
+ */
+export async function uploadMediaFile(
+  mode: 'live' | 'local',
+  file: File,
+  folder: 'images' | 'videos' | 'hero'
+): Promise<UploadMediaResult> {
+  const sizeMb = Number((file.size / (1024 * 1024)).toFixed(2));
+  const isVideo = file.type.startsWith('video/');
+
+  if (mode === 'live') {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', folder);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || 'Upload failed. Check R2 VIDEO_BUCKET binding in Cloudflare.' };
+      }
+      return { ok: true, url: data.url, sizeMb: data.sizeMb || sizeMb };
+    } catch {
+      return { ok: false, error: 'Network error while uploading file.' };
+    }
+  }
+
+  // Local preview fallback (works offline/in dev without R2)
+  if (!isVideo && file.size <= 3.5 * 1024 * 1024) {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read image.'));
+      reader.readAsDataURL(file);
+    });
+    return { ok: true, url: dataUrl, sizeMb };
+  }
+
+  const objUrl = URL.createObjectURL(file);
+  return { ok: true, url: objUrl, sizeMb };
 }
 
 export interface SubmitInquiryResult {

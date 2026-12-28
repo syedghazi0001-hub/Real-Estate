@@ -4,7 +4,7 @@ import { Env, getSessionSecret, jsonResponse, sanitizeText, verifySession } from
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return jsonResponse({ error: 'Invalid JSON.' }, 400); }
@@ -38,7 +38,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   const url = new URL(request.url);
   const id = sanitizeText(url.searchParams.get('id'), 80);

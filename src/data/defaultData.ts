@@ -15,12 +15,15 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     branches: 'Branches',
     contact: 'Schedule Visit'
   },
+  heroMode: 'slideshow',
+  heroSingleVideoUrl: '',
+  heroHeadline: 'Serious homes,\nzero noise.',
   heroSlides: [
     {
       id: 'slide-1',
       eyebrow: 'Canal Road · Kohinoor City · DHA Faisalabad',
-      headline: 'Walk through every room before you visit.',
-      subline: 'Curated residences and commercial plots across Faisalabad, presented with quiet clarity and room-by-room video tours.',
+      headline: 'Serious homes, zero noise.',
+      subline: 'Curated residences and commercial plots across Faisalabad, presented with room-by-room video tours.',
       imageUrl: '/images/hero-1.jpg',
       videoUrl: '',
       ctaLabel: 'Explore Properties'
@@ -37,7 +40,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     {
       id: 'slide-3',
       eyebrow: 'Direct WhatsApp Advisory',
-      headline: 'Serious homes without the noise.',
+      headline: 'Walk through every room before you visit.',
       subline: 'Filter by size, branch, and availability. Connect straight with the branch manager on WhatsApp in one tap.',
       imageUrl: '/images/hero-3.jpg',
       videoUrl: '',
@@ -51,12 +54,18 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     { id: 'stat-3', value: '4.9 / 5', label: 'Client Reviews' },
     { id: 'stat-4', value: '3', label: 'Faisalabad Branches' }
   ],
+  categories: [
+    { id: 'cat-available', slug: 'available', label: 'Available', tone: 'green' },
+    { id: 'cat-reserved', slug: 'reserved', label: 'Reserved', tone: 'amber' },
+    { id: 'cat-sold', slug: 'sold', label: 'Sold', tone: 'red' },
+    { id: 'cat-hot', slug: 'hot-deal', label: 'Hot Deal', tone: 'amber' }
+  ],
   showcaseEyebrow: 'Selected For Sale',
   showcaseTitle: 'Featured residences in focus.',
-  showcaseDescription: 'Scroll through our standout listings. Each property opens into a room-by-room video walkthrough tailored for mobile and desktop.',
+  showcaseDescription: 'Stable, side-by-side look at our standout listings. Each home opens into a full room-by-room video walkthrough.',
   catalogEyebrow: 'Full Inventory',
-  catalogTitle: 'Available & recent properties.',
-  catalogDescription: 'Search across Kanal residences, 10-Marla modern houses, and commercial spaces by branch, purpose, and status.',
+  catalogTitle: 'Explore all properties.',
+  catalogDescription: 'Tap a quick filter pill or search by society, plot size, or house style.',
   branchesEyebrow: 'Our Offices',
   branchesTitle: 'Three branches across Faisalabad.',
   branchesDescription: 'Visit the branch closest to your preferred society, or open a direct WhatsApp conversation with the branch lead.',
@@ -261,7 +270,7 @@ export const DEFAULT_PROPERTIES: Property[] = [
     branchId: 'br-kohinoor',
     purpose: 'sale',
     propertyType: 'Modern House',
-    status: 'available',
+    status: 'hot-deal',
     featured: true,
     pricePkr: 'PKR 4.85 Cr',
     sizeLabel: '10 Marla',

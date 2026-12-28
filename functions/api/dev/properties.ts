@@ -5,7 +5,7 @@ import { getStorageSummary } from '../../_lib/storage';
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   let p: Record<string, unknown>;
   try { p = await request.json(); } catch { return jsonResponse({ error: 'Invalid JSON.' }, 400); }
@@ -16,8 +16,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const slug = sanitizeText(p.slug, 180) || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + id.slice(-4);
   const now = Date.now();
-  const statusRaw = sanitizeText(p.status, 20);
-  const status = statusRaw === 'reserved' || statusRaw === 'sold' ? statusRaw : 'available';
+  const status = sanitizeText(p.status || 'available', 40).toLowerCase() || 'available';
   const purpose = sanitizeText(p.purpose, 10) === 'rent' ? 'rent' : 'sale';
 
   await env.DB
@@ -52,7 +51,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     )
     .run();
 
-  // Sync room videos cleanly with automatic R2/B2/YouTube router fallback
   await env.DB.prepare('DELETE FROM room_videos WHERE property_id = ?').bind(id).run();
   const storage = await getStorageSummary(env.DB);
   const rooms = Array.isArray(p.rooms) ? (p.rooms as Record<string, unknown>[]) : [];
@@ -87,17 +85,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     );
   });
 
-  if (batch.length > 0) {
-    await env.DB.batch(batch);
-  }
-
+  if (batch.length > 0) await env.DB.batch(batch);
   return jsonResponse({ ok: true, id });
 };
 
 export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
   await ensureDatabase(env);
   const session = await verifySession(request, getSessionSecret(env));
-  if (!session || session.role !== 'dev') return jsonResponse({ error: 'Developer access required.' }, 403);
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401);
 
   const url = new URL(request.url);
   const id = sanitizeText(url.searchParams.get('id'), 80);

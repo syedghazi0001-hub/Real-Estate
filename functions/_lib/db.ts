@@ -37,7 +37,7 @@ export async function ensureDatabase(env: Env): Promise<void> {
       branch_id TEXT NOT NULL,
       purpose TEXT NOT NULL CHECK (purpose IN ('sale', 'rent')),
       property_type TEXT NOT NULL,
-      status TEXT NOT NULL CHECK (status IN ('available', 'reserved', 'sold')),
+      status TEXT NOT NULL DEFAULT 'available',
       featured INTEGER NOT NULL DEFAULT 0,
       price_pkr TEXT NOT NULL,
       size_label TEXT NOT NULL,
